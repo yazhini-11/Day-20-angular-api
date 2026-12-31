@@ -1,14 +1,15 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ModalDirective } from '../../modal.directive';
 import { Employee, EmployeeInput } from '../../models/employee.model';
 
 @Component({
   selector: 'app-employee-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ModalDirective],
   template: `
-    <div class="overlay"><form class="modal" [formGroup]="form" (ngSubmit)="next()">
+    <dialog appModal (cancel)="closed.emit()"><form novalidate [formGroup]="form" (ngSubmit)="next()">
       <h2>{{ employee() ? 'Edit' : 'Add' }} employee</h2>
-      <ol class="steps">@for (n of names; track n; let i = $index) { <li [class.done]="i <= step()">{{ i + 1 }}. {{ n }}</li> }</ol>
+      <ol class="steps">@for (n of names; track n; let i = $index) { <li [class.done]="i <= step()" [attr.aria-current]="i === step() ? 'step' : null">{{ n }}</li> }</ol>
       <fieldset formGroupName="s0" [hidden]="step() !== 0">
         <label>First name <input type="text" formControlName="firstName"></label>
         <label>Last name <input type="text" formControlName="lastName"></label>
@@ -35,15 +36,11 @@ import { Employee, EmployeeInput } from '../../models/employee.model';
         <label>Approved by <input type="text" formControlName="approver"></label>
         <label class="ok"><input type="checkbox" formControlName="agree"> I have checked these details and approve them</label>
       </fieldset>
-      @if (invalid()) { <p class="warn">Fill in every field on this step.</p> }
+      @if (invalid()) { <p class="del">Fill in every field on this step.</p> }
       @if (step()) { <button type="button" (click)="step.set(step() - 1)">Back</button> }
-      <button class="pri" [disabled]="saving()">{{ step() < 3 ? 'Next' : saving() ? 'Saving…' : 'Approve and save' }}</button>
-      <button type="button" (click)="closed.emit()">Cancel</button>
-    </form></div>`,
-  styles: `
-    fieldset{border:0;padding:0;margin:0 0 12px}.warn{color:#c62828}
-    .steps{display:flex;gap:4px;list-style:none;padding:0;font-size:11px}.steps li{flex:1;border-top:5px solid #cfe6f7}.steps .done{border-color:#0369a1;color:#0369a1}
-    dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}dd{margin:0;font-weight:600}.modal .ok input{display:inline;width:auto}`,
+      <button class="pri" [disabled]="saving()">{{ step() < 3 ? 'Next' : saving() ? 'Saving…' : (employee() ? 'Approve and save' : 'Approve and add') }}</button>
+      <button type="button" data-a="close" (click)="closed.emit()">Cancel</button>
+    </form></dialog>`,
 })
 export class EmployeeFormComponent implements OnInit {
   employee = input<Employee | null>(null);

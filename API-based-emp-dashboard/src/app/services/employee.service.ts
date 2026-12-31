@@ -12,12 +12,16 @@ export class EmployeeService {
   readonly employees$ = this.store.asObservable();
 
   load() {
-    return this.http.get<EmployeeResponse>(`${this.url}?limit=0`).pipe(tap((r) => this.store.next(r.users)));
+    return this.http.get<EmployeeResponse>(`${this.url}?limit=8`).pipe(tap((r) => {
+      // same departments as the approved design
+      const dept = ['Engineering', 'Support', 'Marketing', 'Accounting', 'Engineering', 'Support', 'Marketing', 'Accounting'];
+      this.store.next(r.users.map((u, i) => ({ ...u, company: { ...u.company, department: dept[i] } })));
+    }));
   }
   add(input: EmployeeInput) {
     const body = this.toBody(input);
     return this.http.post<Employee>(`${this.url}/add`, body).pipe(tap(() => {
-      const id = Math.max(0, ...this.store.value.map((e) => e.id)) + 1;
+      const id = Math.max(208, ...this.store.value.map((e) => e.id)) + 1;
       const image = `${environment.apiUrl}/icon/${encodeURIComponent(input.firstName)}/128`;
       this.store.next([{ ...body, id, image, isLocal: true }, ...this.store.value]);
     }));

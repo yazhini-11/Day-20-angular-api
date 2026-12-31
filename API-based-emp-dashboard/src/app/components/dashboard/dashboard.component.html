@@ -1,46 +1,32 @@
-<div class="app">
-<nav><button [class.pri]="view() === 'home'" (click)="view.set('home')">Home</button><button [class.pri]="view() === 'emp'" (click)="view.set('emp')">Employees</button></nav>
+<div id="app">
+<nav aria-label="Main"><button [attr.aria-current]="view() === 'home' ? 'page' : null" (click)="view.set('home')">Home</button><button [attr.aria-current]="view() === 'emp' ? 'page' : null" (click)="view.set('emp')">Employees</button></nav>
 <main>
-  @if (view() === 'home') {
-    @if (error()) { <p class="state">{{ error() }} <button (click)="load()">Retry</button></p> }
-    <app-intro [team]="(employees$ | async) ?? []" (add)="adding.set(true)" (open)="view.set('emp')" />
-  } @else {
-  <header><h1>Employees</h1></header>
-  <div class="bar">
-    <input type="search" [formControl]="search" placeholder="Search by name or email">
-    <select [formControl]="gender"><option value="">All genders</option><option>female</option><option>male</option></select>
-    <select [formControl]="department">
-      <option value="">All departments</option>
-      @for (d of departments$ | async; track d) { <option>{{ d }}</option> }
-    </select>
-    <select [formControl]="sort"><option value="">Sort: default</option><option value="name">Name</option><option value="department">Department</option></select>
-    <button (click)="table.set(!table())">{{ table() ? 'Card view' : 'Table view' }}</button>
-    <button class="pri" (click)="adding.set(true)">Add employee</button>
-  </div>
-
-  @if (loading()) {
-    <p class="state">Loading employees…</p>
-  } @else if (error()) {
-    <div class="state del"><p>{{ error() }}</p><button (click)="load()">Retry</button></div>
-  } @else if (filtered$ | async; as list) {
-    <p>{{ list.length }} employees found</p>
-    <app-employee-list [table]="table()" [employees]="list" (view)="selected.set($event)" (edit)="editing.set($event)" (remove)="deleting.set($event)" />
-    @if (!list.length) { <p class="state">No employees found. Change the search or filters.</p> }
-  }
-  }
-</main>
+<section id="intro"><div class="hero"><div><h2>Every employee<br>is our asset</h2><p>Keep everyone’s details in one place. Register new joiners, find a colleague in seconds and keep records up to date.</p><button class="cta" (click)="adding.set(true)">Add employee</button><button class="cta" (click)="view.set('emp')">View employees</button><br><span id="count">{{ (employees$ | async)?.length ?? 0 }} team members and growing</span></div>
+<div class="orbit" aria-hidden="true"><b>🏢</b><span style="--a:#1669b8;--x:0px;--y:-129px">EJ</span><span style="--a:#7c3aed;--x:129px;--y:0px">MW</span><span style="--a:#db2777;--x:0px;--y:129px">SB</span><span style="--a:#0891b2;--x:-129px;--y:0px">JD</span></div></div>
+<div class="picks"><button (click)="adding.set(true)" style="--a:#1d4ed8"><i aria-hidden="true">➕</i><b>Add employee</b>Bring a new joiner on board with a guided four-step form and a final approval.</button><button (click)="view.set('emp')" style="--a:#6d28d9;animation-delay:.15s"><i aria-hidden="true">👥</i><b>View employees</b>Search by name or email, filter by gender or department, then view, edit or delete.</button></div>
+<h3 class="sec">How adding an employee works</h3>
+<ol class="flowsteps"><li><b>Personal details</b>Name, contact, age and city.</li><li><b>Professional details</b>Department, job title, experience and joining date.</li><li><b>Qualification</b>Degree, college, year of passing and skills.</li><li><b>Approval</b>Review everything and approve before saving.</li></ol>
+<h3 class="sec">Meet the team</h3>
+<div class="belt"><div id="belt">@for (copy of [0, 1]; track copy) { @for (u of (employees$ | async) ?? []; track u.id) {
+<div class="mini"><span class="av">{{ u.firstName[0] }}{{ u.lastName[0] }}</span><b>{{ u.firstName }} {{ u.lastName }}</b><small>{{ u.company?.department }}</small></div> } }</div></div></section>
+<header><h1>Employees</h1><p>Find, add and manage your team</p></header>
+<div class="bar"><select id="s" [formControl]="sort" aria-label="Sort"><option value="">Sort: default</option><option value="firstName">Name A to Z</option><option value="department">Department</option></select><button id="vw" (click)="table.set(!table())">{{ table() ? 'Card view' : 'Table view' }}</button></div>
+<div class="bar">
+<input id="q" type="search" [formControl]="search" placeholder="Search by name or email" aria-label="Search by name or email">
+<select id="g" [formControl]="gender" aria-label="Gender"><option value="">All genders</option><option>female</option><option>male</option></select>
+<select id="d" [formControl]="department" aria-label="Department"><option value="">All departments</option>@for (d of departments; track d) { <option>{{ d }}</option> }</select>
+<button class="pri" id="add" (click)="adding.set(true)">Add employee</button>
 </div>
-
+<div id="out" aria-live="polite">
+@if (loading()) { <div class="msg">Loading…</div> }
+@else if (error()) { <div class="msg del">{{ error() }} <button (click)="load()">Reload</button></div> }
+@else if (filtered$ | async; as list) { <app-employee-list [employees]="list" [table]="table()" (view)="selected.set($event)" (edit)="editing.set($event)" (remove)="deleting.set($event)" /> }
+</div>
+</main></div>
 @if (selected(); as e) { <app-employee-details [employee]="e" (closed)="selected.set(null)" /> }
-@if (adding() || editing()) {
-  <app-employee-form [employee]="editing()" [departments]="(departments$ | async) ?? []" [saving]="busy()"
-    (saved)="save($event)" (closed)="closeForm()" />
-}
+@if (adding() || editing()) { <app-employee-form [employee]="editing()" [departments]="departments" [saving]="busy()" (saved)="save($event)" (closed)="closeForm()" /> }
 @if (deleting(); as e) {
-  <div class="overlay"><div class="modal">
-    <h2>Delete employee?</h2><p>{{ e.firstName }} {{ e.lastName }} will be removed from the list.</p>
-    <button class="del" [disabled]="busy()" (click)="confirmDelete(e)">{{ busy() ? 'Deleting…' : 'Delete employee' }}</button>
-    <button (click)="deleting.set(null)">Cancel</button>
-  </div></div>
+<dialog appModal (cancel)="deleting.set(null)"><h2>Delete employee?</h2><p>{{ e.firstName }} {{ e.lastName }} will be removed from the list.</p>
+<button class="del" data-a="yes" [disabled]="busy()" (click)="confirmDelete(e)">Delete employee</button> <button data-a="close" (click)="deleting.set(null)">Cancel</button></dialog>
 }
-@if (toast(); as t) { <div class="toast" role="status" [class.bad]="t.bad">{{ t.text }}</div> }
+<div id="toast" role="status">{{ toast() }}</div>
