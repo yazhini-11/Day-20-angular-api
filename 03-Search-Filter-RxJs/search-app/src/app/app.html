@@ -1,0 +1,62 @@
+<header>
+  <h1>User search</h1>
+  <input type="search" [formControl]="search" placeholder="Search by name or email" aria-label="Search by name or email">
+</header>
+
+<div aria-live="polite">
+  @switch (state().status) {
+    @case ('loading') {
+      <p role="status"><span class="spinner"></span> Searching…</p>
+    }
+    @case ('error') {
+      <p class="error" role="alert">The search failed. Check your connection.</p>
+      <button type="button" (click)="retry()">Try again</button>
+    }
+    @default {
+      @if (users().length) {
+        <p>{{ users().length }} users found</p>
+      }
+      <div class="grid">
+        @for (u of users(); track u.id) {
+          <article class="card" [style.--h]="(u.id * 47) % 360">
+            <div class="band"></div>
+            <span class="id">ID {{ u.id }}</span>
+            <span class="av">{{ u.firstName[0] }}{{ u.lastName[0] }}</span>
+            <div class="info">
+              <h2>{{ u.firstName }} {{ u.lastName }}</h2>
+              <p>{{ u.email }}</p>
+              <p>{{ u.phone }}</p>
+              <p>Gender: {{ u.gender }}</p>
+              <button type="button" (click)="open(u, false, dlg)">View</button>
+              <button type="button" (click)="open(u, true, dlg)">Edit</button>
+            </div>
+          </article>
+        } @empty {
+          <p>No users match your search.</p>
+        }
+      </div>
+    }
+  }
+</div>
+
+<dialog #dlg aria-label="User">
+  @if (selected(); as u) {
+    @if (editing()) {
+      <h2>Edit user {{ u.id }}</h2>
+      <label>First name <input [(ngModel)]="draft.firstName"></label>
+      <label>Last name <input [(ngModel)]="draft.lastName"></label>
+      <label>Email <input type="email" [(ngModel)]="draft.email"></label>
+      <label>Phone <input [(ngModel)]="draft.phone"></label>
+      <p class="error" role="alert">{{ saveError() }}</p>
+      <button type="button" (click)="save(dlg)">Save</button>
+      <button type="button" (click)="dlg.close()">Cancel</button>
+    } @else {
+      <h2>{{ u.firstName }} {{ u.lastName }}</h2>
+      <p>User ID: {{ u.id }}</p>
+      <p>Email: {{ u.email }}</p>
+      <p>Phone: {{ u.phone }}</p>
+      <p>Gender: {{ u.gender }}</p>
+      <button type="button" (click)="dlg.close()">Close</button>
+    }
+  }
+</dialog>

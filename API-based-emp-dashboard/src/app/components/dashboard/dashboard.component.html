@@ -1,0 +1,46 @@
+<div class="app">
+<nav><button [class.pri]="view() === 'home'" (click)="view.set('home')">Home</button><button [class.pri]="view() === 'emp'" (click)="view.set('emp')">Employees</button></nav>
+<main>
+  @if (view() === 'home') {
+    @if (error()) { <p class="state">{{ error() }} <button (click)="load()">Retry</button></p> }
+    <app-intro [team]="(employees$ | async) ?? []" (add)="adding.set(true)" (open)="view.set('emp')" />
+  } @else {
+  <header><h1>Employees</h1></header>
+  <div class="bar">
+    <input type="search" [formControl]="search" placeholder="Search by name or email">
+    <select [formControl]="gender"><option value="">All genders</option><option>female</option><option>male</option></select>
+    <select [formControl]="department">
+      <option value="">All departments</option>
+      @for (d of departments$ | async; track d) { <option>{{ d }}</option> }
+    </select>
+    <select [formControl]="sort"><option value="">Sort: default</option><option value="name">Name</option><option value="department">Department</option></select>
+    <button (click)="table.set(!table())">{{ table() ? 'Card view' : 'Table view' }}</button>
+    <button class="pri" (click)="adding.set(true)">Add employee</button>
+  </div>
+
+  @if (loading()) {
+    <p class="state">Loading employees…</p>
+  } @else if (error()) {
+    <div class="state del"><p>{{ error() }}</p><button (click)="load()">Retry</button></div>
+  } @else if (filtered$ | async; as list) {
+    <p>{{ list.length }} employees found</p>
+    <app-employee-list [table]="table()" [employees]="list" (view)="selected.set($event)" (edit)="editing.set($event)" (remove)="deleting.set($event)" />
+    @if (!list.length) { <p class="state">No employees found. Change the search or filters.</p> }
+  }
+  }
+</main>
+</div>
+
+@if (selected(); as e) { <app-employee-details [employee]="e" (closed)="selected.set(null)" /> }
+@if (adding() || editing()) {
+  <app-employee-form [employee]="editing()" [departments]="(departments$ | async) ?? []" [saving]="busy()"
+    (saved)="save($event)" (closed)="closeForm()" />
+}
+@if (deleting(); as e) {
+  <div class="overlay"><div class="modal">
+    <h2>Delete employee?</h2><p>{{ e.firstName }} {{ e.lastName }} will be removed from the list.</p>
+    <button class="del" [disabled]="busy()" (click)="confirmDelete(e)">{{ busy() ? 'Deleting…' : 'Delete employee' }}</button>
+    <button (click)="deleting.set(null)">Cancel</button>
+  </div></div>
+}
+@if (toast(); as t) { <div class="toast" role="status" [class.bad]="t.bad">{{ t.text }}</div> }

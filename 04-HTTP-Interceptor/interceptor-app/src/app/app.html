@@ -1,0 +1,28 @@
+<header>
+  <h1>HTTP interceptor</h1>
+  @for (c of cases; track c.url) {
+    <button type="button" (click)="run(c.url)">{{ c.label }}</button>
+  }
+</header>
+
+<div class="steps" aria-live="polite">
+  <section style="--c:#5b3fd1">
+    <h2>Header added</h2>
+    <pre>{{ report.header() || 'Pick a request above.' }}</pre>
+  </section>
+  <section style="--c:#0f8a8a">
+    <h2>Request log</h2>
+    <pre>{{ report.log().join('\n') || 'Nothing logged yet.' }}</pre>
+  </section>
+  <section style="--c:#c03f5e">
+    <h2>Interceptor</h2>
+    <p>{{ report.message() || 'No error.' }}</p>
+  </section>
+  <section style="--c:#2e8b4a">
+    <h2>Component</h2>
+    <p>{{ result() }}</p>
+    @if (failed(); as url) {
+      <button type="button" class="retry" (click)="run(url)">Try again</button>
+    }
+  </section>
+</div>

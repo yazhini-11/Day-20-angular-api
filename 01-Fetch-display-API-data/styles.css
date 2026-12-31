@@ -1,0 +1,21 @@
+:root{box-sizing:border-box;--bg:#f6f8fb;--fg:#152536;--muted:#526477;--line:#d3dce6;--head:#e3ecf6;--bad:#a32020;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a26;--fg:#e8eef5;--muted:#9fb0c2;--line:#2b3b4d;--head:#1a2a3b;--bad:#ff9b9b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a26;--fg:#e8eef5;--muted:#9fb0c2;--line:#2b3b4d;--head:#1a2a3b;--bad:#ff9b9b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:1.25rem;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif}
+p{color:var(--muted)}
+code{overflow-wrap:anywhere}
+button{font:inherit;padding:.4rem .8rem;margin:0 .4rem .4rem 0;border:1px solid var(--line);border-radius:6px;background:var(--head);color:var(--fg);cursor:pointer}
+.grid{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr));margin-top:1rem}
+.card{position:relative;border:2px solid hsl(var(--h) 60% 55%);border-radius:28px 6px 28px 6px;overflow:hidden;background:var(--bg);box-shadow:6px 6px 0 hsl(var(--h) 60% 55% / .35);transition:transform .2s,box-shadow .2s}
+.card:hover,.card:focus-within{transform:translate(-3px,-3px);box-shadow:10px 10px 0 hsl(var(--h) 60% 55% / .45)}
+.band{height:70px;background:repeating-linear-gradient(135deg,hsl(var(--h) 70% 45%) 0 14px,hsl(var(--h) 70% 52%) 14px 28px)}
+.id{position:absolute;top:10px;right:12px;background:#fff;color:#152536;border-radius:99px;padding:.15rem .6rem;font-weight:700}
+.av{display:grid;place-items:center;width:64px;height:64px;margin:-32px auto 0;position:relative;border-radius:50%;border:4px solid var(--bg);background:hsl(var(--h) 65% 32%);color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+.info{padding:.5rem 1rem 1rem;text-align:center;overflow-wrap:anywhere}
+.info h2{margin:.25rem 0;font-size:1.15rem}
+.info p{margin:.3rem 0}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.error{color:var(--bad)}
+.av{overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}

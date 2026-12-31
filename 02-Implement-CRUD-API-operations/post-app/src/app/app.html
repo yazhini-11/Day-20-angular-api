@@ -1,0 +1,72 @@
+<header>
+  <h1>Post manager</h1>
+  <span id="count">{{ posts().length }} posts</span>
+</header>
+
+<main>
+  <aside>
+    <form (ngSubmit)="save()">
+      <strong id="head">
+        {{ mode === 'POST' ? 'Create post' : (mode === 'PUT' ? 'Update post ' : 'Patch post ') + editing?.id }}
+      </strong>
+
+      @if (mode === 'PATCH') {
+        <label>Field to update
+          <select name="field" [(ngModel)]="field">
+            <option value="title">Title</option>
+            <option value="body">Body</option>
+          </select>
+        </label>
+      }
+      @if (mode !== 'PATCH' || field === 'title') {
+        <label>Title <input name="title" [(ngModel)]="form.title"></label>
+      }
+      @if (mode !== 'PATCH' || field === 'body') {
+        <label>Body <textarea name="body" rows="4" [(ngModel)]="form.body"></textarea></label>
+      }
+      @if (mode !== 'PATCH') {
+        <label>User ID <input name="userId" type="number" min="1" [(ngModel)]="form.userId"></label>
+      }
+
+      <div>
+        <button id="save" [disabled]="busy() || loading()">{{ mode === 'POST' ? 'Create' : 'Save' }}</button>
+        @if (mode !== 'POST') {
+          <button type="button" (click)="reset()">Cancel</button>
+        }
+      </div>
+    </form>
+    <p><label><span><input type="checkbox" [(ngModel)]="simulateFail"> Simulate a failed request</span></label></p>
+  </aside>
+
+  @if (loading()) {
+    <p role="status">Loading posts…</p>
+  } @else if (loadFailed()) {
+    <div>
+      <p>Could not load posts. Check your connection.</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <div class="grid" [class.intro]="intro()">
+      @for (p of posts(); track p.id) {
+        <article [id]="'post-' + p.id" [style.--h]="(p.id * 47) % 360">
+          <div class="top">
+            <span>Post {{ p.id }}, User {{ p.userId }}</span>
+            <h2>{{ p.title }}</h2>
+          </div>
+          <p>{{ p.body }}</p>
+          <div class="acts">
+            <button type="button" [disabled]="busy()" (click)="edit('PUT', p)">Edit (PUT)</button>
+            <button type="button" [disabled]="busy()" (click)="edit('PATCH', p)">Patch</button>
+            <button type="button" data-a="DELETE" [disabled]="busy()" (click)="remove(p)">
+              {{ confirmId() === p.id ? 'Confirm delete' : 'Delete' }}
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <p>No posts are available.</p>
+      }
+    </div>
+  }
+</main>
+
+<div id="msg" role="status" [class.bad]="message().bad">{{ message().text }}</div>

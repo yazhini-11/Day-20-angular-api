@@ -1,0 +1,25 @@
+<header><h1>Promise vs Observable</h1></header>
+
+<div class="two">
+  <section style="--c:#5b3fd1">
+    <h2>Promise</h2>
+    <button type="button" (click)="runPromise(false)">Run</button>
+    <button type="button" (click)="runPromise(true)">Run with error</button>
+    <ol>@for (line of promiseLog(); track $index) { <li>{{ line }}</li> }</ol>
+  </section>
+
+  <section style="--c:#a8327f">
+    <h2>Observable: subscribe()</h2>
+    <button type="button" (click)="subscribeTo(false)">Subscribe</button>
+    <button type="button" (click)="subscribeTo(true)">With error</button>
+    <button type="button" (click)="stop()">Unsubscribe</button>
+    <ol>@for (line of subscribeLog(); track $index) { <li>{{ line }}</li> }</ol>
+  </section>
+
+  <section style="--c:#0f8a8a">
+    <h2>Observable: async pipe</h2>
+    <button type="button" (click)="showWithAsync(false)">Show values</button>
+    <button type="button" (click)="showWithAsync(true)">With error</button>
+    <p>Values: {{ (values$() | async)?.join(', ') || 'none yet' }}</p>
+  </section>
+</div>

@@ -1,0 +1,40 @@
+<h1>User directory</h1>
+
+<div>
+  @for (b of buttons; track b.id) {
+    <button type="button" (click)="show(b.id)">{{ b.label }}</button>
+  }
+</div>
+
+<div aria-live="polite">
+  @switch (view()) {
+    @case ('loading') {
+      <p role="status">Loading users…</p>
+    }
+    @case ('error') {
+      <p class="error" role="alert">Could not load users. Check your connection and try again.</p>
+    }
+    @case ('empty') {
+      <p>No users are available.</p>
+    }
+    @default {
+      <div class="grid">
+        @for (u of users(); track u.id) {
+          <article class="card" [style.--h]="(u.id * 47) % 360">
+            <div class="band"></div>
+            <span class="id">ID {{ u.id }}</span>
+            <a class="av" [href]="u.image" target="_blank" rel="noopener">
+              <img [src]="u.image" [alt]="u.firstName + ' ' + u.lastName" />
+            </a>
+            <div class="info">
+              <h2>{{ u.firstName }} {{ u.lastName }}</h2>
+              <p>{{ u.email }}</p>
+              <p>{{ u.phone }}</p>
+              <p>Gender: {{ u.gender }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+</div>
